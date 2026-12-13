@@ -1,0 +1,28 @@
+# 依赖与构建产物
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+release/
+
+# 本机数据（不进仓库）
+userdata/
+*.log
+.vite/
+
+# 打包产物与临时文件
+artifacts/
+*.msi
+*.exe
+*.nsis.zip
+tmp-blocks.txt
+tmp-blocks2.txt
+_manage_block.txt
+_res_block.txt
+shot.png
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

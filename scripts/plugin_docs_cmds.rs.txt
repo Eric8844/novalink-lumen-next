@@ -1,0 +1,99 @@
+const SPEC_DOC: &str = include_str!("../../../PLUGIN_SPEC.md");
+const EXTENSIONS_DOC: &str = include_str!("../../../EXTENSIONS.md");
+const HOST_DTS: &str = include_str!("../../../plugins/host.d.ts");
+
+/// 让用户挑一个文件夹；关掉对话框就是 None。
+async fn pick_dir(title: &'static str) -> Result<Option<PathBuf>, String> {
+    tauri::async_runtime::spawn_blocking(move || rfd::FileDialog::new().set_title(title).pick_folder())
+        .await
+        .map_err(|e| format!("选文件夹的时候出错了：{e}"))
+}
+
+/// 一个能直接加载的示例插件：拷到 plugins/<id>/ 就能被扫到。
+fn example_files() -> Vec<(&'static str, String)> {
+    let manifest = "[plugin]\nid = \"hello.example\"\nname = \"示例插件\"\nversion = \"0.1.0\"\nentry = \"index.js\"\ndescription = \"用来对着改的最小插件：一个钩子、一张主页卡\"\n\n[extensions]\nhooks = [\"app.startup\"]\nui = [\"home.afterCards\"]\nservices = []\n".to_string();
+    let script = [
+        "export function init(host) {",
+        "  host.log(\"我是一个示例插件\");",
+        "  return {",
+        "    hooks: {",
+        "      \"app.startup\": async (payload, next) => {",
+        "        host.log(\"启动器起来了\");",
+        "        return next();",
+        "      },",
+        "    },",
+        "    ui: {",
+        "      mount: () => {",
+        "        const slot = host.getMountPoint(\"home.afterCards\");",
+        "        if (!slot) return;",
+        "        const card = document.createElement(\"div\");",
+        "        card.className = \"set-card\";",
+        "        card.style.marginTop = \"14px\";",
+        "        card.innerHTML = \"<b>你好，这是示例插件</b><p style=\\\"margin:6px 0 0;color:var(--muted);font-size:13px\\\">改 index.js 里的这句话，再看主页。</p>\";",
+        "        slot.appendChild(card);",
+        "      },",
+        "    },",
+        "  };",
+        "}",
+        "",
+    ]
+    .join("\n");
+    let css = "/* 示例插件的样式：注入后是全局的，类名带上插件前缀更稳妥 */\n.example-card { border-radius: 12px; }\n".to_string();
+    let readme = "# 示例插件\n\n这个目录就是一份能直接加载的插件。\n\n1. 把这里的文件拷进启动器的 plugins/hello.example/ 目录，或者用插件页的「生成示例插件」。\n2. 回到主页，版本列表下面会多出一张卡。\n3. 改 index.js 里的字，重启启动器就生效。\n\n字段和扩展点见同目录下的 PLUGIN_SPEC.md。\n".to_string();
+    vec![
+        (MANIFEST_FILE, manifest),
+        ("index.js", script),
+        ("ui.css", css),
+        ("README.md", readme),
+    ]
+}
+
+fn write_example(root: &Path) -> Result<(), String> {
+    fs::create_dir_all(root).map_err(|e| format!("建不了示例插件目录：{e}"))?;
+    for (name, body) in example_files() {
+        fs::write(root.join(name), body).map_err(|e| format!("写不了 {name}：{e}"))?;
+    }
+    Ok(())
+}
+
+/// 生成一个示例插件目录，返回写到的位置。
+#[tauri::command]
+pub async fn lumen_example_plugin(dir: Option<String>) -> Result<String, String> {
+    let target = match dir.as_deref().map(str::trim).filter(|d| !d.is_empty()) {
+        Some(d) => PathBuf::from(d),
+        None => match pick_dir("选一个文件夹放示例插件").await? {
+            Some(p) => p,
+            None => return Ok(String::new()),
+        },
+    };
+    let root = target.join("hello.example");
+    write_example(&root)?;
+    Ok(root.to_string_lossy().to_string())
+}
+
+/// 直接把示例装进本机插件目录，装完重新扫描就能看到。
+#[tauri::command]
+pub fn lumen_example_install(state: State<'_, Arc<Hub>>) -> Result<String, String> {
+    let root = plugins_root(&hub_data(&state)).join("hello.example");
+    write_example(&root)?;
+    Ok("hello.example".to_string())
+}
+
+/// 把插件开发文档整份导出到指定目录，返回写到的位置。
+#[tauri::command]
+pub async fn lumen_export_docs(dir: Option<String>) -> Result<String, String> {
+    let target = match dir.as_deref().map(str::trim).filter(|d| !d.is_empty()) {
+        Some(d) => PathBuf::from(d),
+        None => match pick_dir("选一个文件夹导出插件文档").await? {
+            Some(p) => p,
+            None => return Ok(String::new()),
+        },
+    };
+    let root = target.join("novalink-plugin-docs");
+    write_example(&root.join("examples").join("hello.example"))?;
+    fs::write(root.join("PLUGIN_SPEC.md"), SPEC_DOC).map_err(|e| format!("写不了 PLUGIN_SPEC.md：{e}"))?;
+    fs::write(root.join("EXTENSIONS.md"), EXTENSIONS_DOC)
+        .map_err(|e| format!("写不了 EXTENSIONS.md：{e}"))?;
+    fs::write(root.join("host.d.ts"), HOST_DTS).map_err(|e| format!("写不了 host.d.ts：{e}"))?;
+    Ok(root.to_string_lossy().to_string())
+}

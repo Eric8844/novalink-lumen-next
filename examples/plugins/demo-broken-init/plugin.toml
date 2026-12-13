@@ -1,0 +1,6 @@
+[plugin]
+id = "demo.broken-init"
+name = "示例：init 抛错（自愈演示）"
+version = "1.0.0"
+author = "NovaLink"
+description = "自愈演示（故意坏掉）：init 阶段抛出未捕获错误，插件会被自动禁用并触发一次启动器重启。"

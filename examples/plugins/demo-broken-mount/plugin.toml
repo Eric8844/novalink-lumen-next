@@ -1,0 +1,9 @@
+[plugin]
+id = "demo.broken-mount"
+name = "示例：挂载抛错（自愈演示）"
+version = "1.0.0"
+author = "NovaLink"
+description = "自愈演示（故意坏掉）：init 正常，但界面挂载时抛出未捕获错误，触发禁用与重启。"
+
+[extensions]
+ui = ["home.afterCards"]

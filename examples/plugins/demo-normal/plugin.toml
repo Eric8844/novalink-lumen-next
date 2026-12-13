@@ -1,0 +1,11 @@
+[plugin]
+id = "demo.normal"
+name = "示例：正常插件"
+version = "1.0.0"
+author = "NovaLink"
+description = "同时演示钩子、界面挂载与服务：往启动参数里加一条 JVM 参数、在主页插入卡片与按钮、提供 greeting 服务。"
+
+[extensions]
+hooks = ["app.routeChanged", "kernel.launchArgs"]
+ui = ["home.afterCards", "nav.footer"]
+services = ["greeting"]
