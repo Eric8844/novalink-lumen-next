@@ -612,11 +612,8 @@ pub fn reveal(root: &Path, kind: &str, id: Option<&str>, isolated: bool) -> Resu
     let dir = folder(&game, kind).ok_or_else(|| unknown_kind(kind))?;
     std::fs::create_dir_all(&dir)
         .map_err(|_| format!("放{}的目录建不出来，检查一下游戏目录的读写权限。", label(kind)))?;
-    std::process::Command::new("explorer")
-        .arg(&dir)
-        .spawn()
-        .map(|_| ())
-        .map_err(|_| "资源管理器没能打开，稍等一下再试一次。".to_string())
+    // 引号规则收在 shell::explorer_arg，见那里的注释。
+    crate::shell::spawn_explorer(&crate::shell::open_arg(&dir))
 }
 
 #[cfg(test)]

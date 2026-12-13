@@ -1,10 +1,12 @@
+param([string]$Version = "0.1.4")
+
 $ErrorActionPreference = "Stop"
 
 # ASCII only: PowerShell 5.1 reads BOM-less scripts as ANSI and would mangle CJK paths.
 $root = Split-Path -Parent $PSScriptRoot
 $releaseRoot = Join-Path (Split-Path -Parent $root) "release"
-$out = Join-Path $releaseRoot "novalink-lumen-next-0.1.3"
-$installer = Join-Path $root "src-tauri\target\release\bundle\nsis\NovaLink Lumen Next_0.1.3_x64-setup.exe"
+$out = Join-Path $releaseRoot "novalink-lumen-next-$Version"
+$installer = Join-Path $root "src-tauri\target\release\bundle\nsis\NovaLink Lumen Next_${Version}_x64-setup.exe"
 
 if (!(Test-Path $installer)) {
   throw "installer missing: $installer"
@@ -30,9 +32,9 @@ $bundle = Join-Path $out "bundle"
 New-Item -ItemType Directory -Path $bundle | Out-Null
 Copy-Item $installer -Destination $bundle -Force
 
-$notes = Join-Path $root "scripts\release-0.1.3.md"
+$notes = Join-Path $root "scripts\release-$Version.md"
 if (Test-Path $notes) {
-  Copy-Item $notes -Destination (Join-Path $out "RELEASE-0.1.3.md") -Force
+  Copy-Item $notes -Destination (Join-Path $out "RELEASE-$Version.md") -Force
 }
 
 $files = (Get-ChildItem $out -Recurse -File | Measure-Object).Count

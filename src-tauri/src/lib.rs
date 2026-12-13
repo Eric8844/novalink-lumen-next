@@ -1561,16 +1561,13 @@ fn lumen_reveal(state: State<'_, Arc<Hub>>, id: Option<String>) -> Result<(), St
         _ => hub.game_dir(),
     };
     std::fs::create_dir_all(&target).ok();
+    // 引号规则统一收在 shell::explorer_arg：安装目录带空格时最容易踩到「打开文档」的坑。
     let arg = if target.is_dir() {
-        format!("/select,{}", target.to_string_lossy())
+        shell::open_arg(&target)
     } else {
-        target.to_string_lossy().to_string()
+        shell::select_arg(&target)
     };
-    std::process::Command::new("explorer")
-        .arg(arg)
-        .spawn()
-        .map(|_| ())
-        .map_err(|e| format!("打不开这个目录：{e}"))
+    shell::spawn_explorer(&arg)
 }
 
 #[tauri::command]

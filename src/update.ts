@@ -42,6 +42,16 @@ export interface VersionNote {
  */
 export const VERSION_NOTES: VersionNote[] = [
   {
+    version: "0.1.4",
+    date: "2026-12-13",
+    title: "0.1.4：打开文件夹不再跑偏",
+    updateTitle: "修好了「打开文件夹」",
+    items: [
+      { kind: "fix", text: "点「打开游戏文件夹」「打开文件夹」时，以前会跳到「文档」，现在会真的打开那一格（安装目录带空格时最容易遇到）。" },
+      { kind: "fix", text: "版本、资源、插件三处的「打开文件夹」都按同一套方式打开，路径带空格、带中文都认得。" },
+    ],
+  },
+  {
     version: "0.1.3",
     date: "2026-12-12",
     title: "0.1.3：启动器重新数了一遍版本",

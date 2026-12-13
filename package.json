@@ -1,7 +1,7 @@
 {
   "name": "novalink-lumen-next",
   "private": true,
-  "version": "0.1.3",
+  "version": "0.1.4",
   "type": "module",
   "description": "NovaLink Lumen Next · 精简的 Minecraft 版本管理与启动器（Rust 核心 + Tauri 界面）",
   "scripts": {

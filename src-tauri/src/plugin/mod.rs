@@ -820,7 +820,8 @@ pub fn lumen_plugin_open_folder(state: State<'_, Arc<Hub>>, id: Option<String>) 
             root
         }
     };
-    let _ = std::process::Command::new("explorer").arg(&dir).spawn();
+    // 引号规则收在 shell::explorer_arg，见那里的注释。
+    let _ = crate::shell::spawn_explorer(&crate::shell::open_arg(&dir));
     Ok(())
 }
 
